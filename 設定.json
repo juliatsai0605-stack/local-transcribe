@@ -1,0 +1,12 @@
+{
+  "_說明": "路徑可用絕對路徑，或相對於工具資料夾。每個項目可列多個位置，程式用第一個存在的。",
+  "breeze_model": ["models/breeze-asr-25-ct2"],
+  "whisper_model": ["models/faster-whisper-large-v3"],
+  "turbo_model": ["models/faster-whisper-large-v3-turbo"],
+  "speaker_model": ["models/3dspeaker_speech_eres2net_base_sv_zh-cn_3dspeaker_16k.onnx"],
+  "cuda_dll_dirs": [".venv/Lib/site-packages/nvidia"],
+  "lmstudio_url": "http://127.0.0.1:1234",
+  "translate_model": "qwen/qwen3.5-9b",
+  "speaker_threshold": 0.55,
+  "recordings_dir": "~/Documents/錄音轉稿"
+}

@@ -1,0 +1,10 @@
+.venv/
+.venv-convert/
+models/
+__pycache__/
+*.pyc
+使用者設定.json
+轉稿結果_*/
+*.wav
+*.m4a
+*.mp3

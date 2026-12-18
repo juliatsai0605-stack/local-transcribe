@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>錄音轉稿工具 local-transcribe｜本機錄音轉逐字稿</title>
+<meta name="description" content="上課、會議、跨國會議的錄音，在自己的 Windows 電腦上轉成逐字稿。Breeze-ASR-25 ＋ Whisper 雙稿比對，聲音不上傳，MIT 開源。">
+<meta property="og:title" content="錄音轉稿工具 local-transcribe">
+<meta property="og:description" content="本機錄音轉逐字稿：臺灣華語準、兩稿比對、聲音不上傳。">
+<meta property="og:image" content="https://juliatsai0605-stack.github.io/local-transcribe/images/simple-mode.png">
+<link rel="icon" href="images/icon.png">
+<style>
+:root{--ink:#0f172a;--muted:#475569;--line:#e2e8f0;--bg:#f8fafc;--blue:#2563eb;--blue2:#1d4ed8;--red:#dc2626;--orange:#ea580c;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7}
+a{color:var(--blue)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{background:linear-gradient(135deg,#0b1f4d,#1d4ed8 60%,#3b82f6);color:#fff;padding:28px 0 64px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+nav .brand{display:flex;align-items:center;gap:10px;font-weight:700}
+nav .brand img{width:34px;height:34px;border-radius:8px}
+nav .langs a{color:#dbeafe;margin-left:14px;text-decoration:none;font-size:14px}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center;margin-top:44px}
+.hero h1{font-size:clamp(30px,4.4vw,48px);line-height:1.25;margin:0 0 16px}
+.hero p.lead{font-size:18px;color:#dbeafe;margin:0 0 26px}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-block;padding:12px 20px;border-radius:10px;font-weight:700;text-decoration:none}
+.btn.primary{background:#fff;color:var(--blue2)}
+.btn.ghost{border:1.5px solid #bfdbfe;color:#fff}
+.hero img{width:100%;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.badges{margin-top:18px;font-size:13px;color:#bfdbfe}
+section{padding:56px 0}
+h2{font-size:28px;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 28px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.card h3{margin:0 0 6px;font-size:18px}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.shots figure{margin:0}
+.shots img{width:100%;border-radius:12px;border:1px solid var(--line)}
+.shots figcaption{font-size:14px;color:var(--muted);margin-top:6px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:#eff6ff}
+.steps{counter-reset:s;display:grid;gap:14px}
+.step{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px 16px 62px;position:relative}
+.step:before{counter-increment:s;content:counter(s);position:absolute;left:18px;top:14px;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700}
+code,pre{font-family:Consolas,"Cascadia Code",monospace}
+pre{background:#0f172a;color:#e2e8f0;padding:14px 16px;border-radius:10px;overflow:auto;font-size:14px}
+.note{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:16px 18px;color:#713f12}
+footer{padding:36px 0 56px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+@media (max-width:820px){.hero,.shots{grid-template-columns:1fr}.grid3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <nav>
+   <div class="brand"><img src="images/icon.png" alt="">錄音轉稿工具</div>
+   <div class="langs"><a href="https://github.com/juliatsai0605-stack/local-transcribe">GitHub</a><a href="https://github.com/juliatsai0605-stack/local-transcribe/blob/main/README.en.md">English</a><a href="https://github.com/juliatsai0605-stack/local-transcribe/blob/main/README.ja.md">日本語</a></div>
+  </nav>
+  <div class="hero">
+   <div>
+    <h1>錄音轉逐字稿，<br>全程在你的電腦上。</h1>
+    <p class="lead">上課、會議、跨國會議都能用。臺灣華語用 Breeze-ASR-25，英文用 Whisper，兩份稿子互相比對，只標出需要回聽的地方。聲音不上傳。</p>
+    <div class="btns">
+     <a class="btn primary" href="#install">一鍵安裝</a>
+     <a class="btn ghost" href="https://github.com/juliatsai0605-stack/local-transcribe">看原始碼</a>
+    </div>
+    <div class="badges">Windows 10／11 ・ MIT 開源 ・ 免費 ・ 不收集任何資料</div>
+   </div>
+   <img src="images/simple-mode.png" alt="錄音轉稿工具主畫面">
+  </div>
+ </div>
+</header>
+
+<section>
+ <div class="wrap">
+  <h2>它能做什麼</h2>
+  <p class="sub">錄音或丟進錄音檔，就得到逐字稿、字幕、重點摘要和「請回聽清單」。</p>
+  <div class="grid3">
+   <div class="card"><h3><span class="dot" style="background:var(--red)"></span>即時出字</h3><p>邊錄邊看字，講完約一兩秒就出現。可以邊錄邊問 AI「剛剛講了什麼」。</p></div>
+   <div class="card"><h3><span class="dot" style="background:var(--blue)"></span>兩稿比對</h3><p>品質優先時兩個模型各轉一次，對不上的地方附時間點列出來，不用整段重聽。</p></div>
+   <div class="card"><h3><span class="dot" style="background:var(--orange)"></span>三種情境</h3><p>上課、會議（區分發言人 A、B、C）、跨國會議（每句自動判斷語言，可翻成繁體中文）。</p></div>
+   <div class="card"><h3><span class="dot" style="background:#16a34a"></span>聲音不上傳</h3><p>語音辨識全在本機。執行時擋下所有對外連線，處理紀錄寫明有沒有連網。</p></div>
+   <div class="card"><h3><span class="dot" style="background:#7c3aed"></span>公務模式</h3><p>一鍵鎖住所有雲端 AI，摘要和問答只用本機 LM Studio。</p></div>
+   <div class="card"><h3><span class="dot" style="background:#0891b2"></span>Word 直接改</h3><p>輸出逐字稿、乾淨版、重點摘要 .docx，另有純文字和 SRT 字幕。</p></div>
+  </div>
+ </div>
+</section>
+
+<section style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+ <div class="wrap">
+  <h2>實際畫面</h2>
+  <p class="sub">以下畫面都用測試音檔產生。</p>
+  <div class="shots">
+   <figure><img src="images/live-mixed-translate.png" alt="中英夾雜即時出字與翻譯" loading="lazy"><figcaption>中英夾雜：邊錄邊出字，英文句子自動附中文翻譯</figcaption></figure>
+   <figure><img src="images/meeting-speakers.png" alt="會議區分發言人" loading="lazy"><figcaption>會議：區分發言人，右邊是重點摘要</figcaption></figure>
+   <figure><img src="images/intl-meeting.png" alt="跨國會議" loading="lazy"><figcaption>跨國會議：每句自動判斷語言並翻譯</figcaption></figure>
+   <figure><img src="images/official-mode.png" alt="公務模式" loading="lazy"><figcaption>公務模式：只用這台電腦上的 AI</figcaption></figure>
+  </div>
+ </div>
+</section>
+
+<section id="install">
+ <div class="wrap">
+  <h2>一鍵安裝</h2>
+  <p class="sub">本專案不附模型檔。安裝程式會從各模型的原始頁面下載固定版本，並核對 SHA-256。</p>
+  <div class="steps">
+   <div class="step">安裝 <a href="https://www.python.org/downloads/">Python 3.12</a>。</div>
+   <div class="step">到 <a href="https://github.com/juliatsai0605-stack/local-transcribe">GitHub</a> 按綠色 <b>Code → Download ZIP</b>，解壓縮到簡單的路徑，例如 <code>D:\local-transcribe</code>。</div>
+   <div class="step">在資料夾空白處按右鍵「在終端機中開啟」，貼上這行：<pre>powershell -ExecutionPolicy Bypass -File .\install.ps1</pre>第一次約 20～60 分鐘，看網速。中途斷線就再執行一次。</div>
+   <div class="step">雙擊桌面的「錄音轉稿工具」。</div>
+  </div>
+  <h3 style="margin-top:36px">配備需求</h3>
+  <table>
+   <tr><th>項目</th><th>最低</th><th>建議</th></tr>
+   <tr><td>作業系統</td><td>Windows 10／11（64 位元）</td><td>Windows 11</td></tr>
+   <tr><td>記憶體</td><td>16 GB</td><td>32 GB</td></tr>
+   <tr><td>顯示卡</td><td>可以沒有（CPU 慢 5～10 倍）</td><td>NVIDIA，顯示記憶體 6 GB 以上</td></tr>
+   <tr><td>硬碟</td><td>約 15 GB 可用空間</td><td>固態硬碟（SSD）</td></tr>
+   <tr><td>摘要、翻譯、問 AI</td><td colspan="2">另裝 <a href="https://lmstudio.ai/">LM Studio</a> 並載入 qwen3.5-9b（選用）</td></tr>
+  </table>
+  <h3 style="margin-top:36px">會下載什麼</h3>
+  <table>
+   <tr><th>模型</th><th>來源</th><th>大小</th><th>授權</th></tr>
+   <tr><td>Breeze-ASR-25（在你的電腦上轉檔）</td><td><a href="https://huggingface.co/MediaTek-Research/Breeze-ASR-25">MediaTek Research</a></td><td>3.1 GB</td><td>Apache-2.0</td></tr>
+   <tr><td>Whisper large-v3</td><td><a href="https://huggingface.co/Systran/faster-whisper-large-v3">Systran</a></td><td>3.1 GB</td><td>MIT</td></tr>
+   <tr><td>Whisper large-v3-turbo</td><td><a href="https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo">Mobius Labs</a></td><td>1.6 GB</td><td>MIT</td></tr>
+   <tr><td>3D-Speaker 發言人模型</td><td><a href="https://github.com/modelscope/3D-Speaker">ModelScope 3D-Speaker</a></td><td>40 MB</td><td>Apache-2.0</td></tr>
+  </table>
+ </div>
+</section>
+
+<section style="padding-top:0">
+ <div class="wrap">
+  <div class="note"><b>測試狀況：</b>Windows 11＋NVIDIA 顯示卡實測；本機 LM Studio 與 Claude Code 已實測，Codex 回答功能尚未測成功，Gemini 未經測試。真麥克風長時間、超過 1 小時的錄音尚未驗證。錄音前請依規定告知並取得同意。</div>
+ </div>
+</section>
+
+<footer>
+ <div class="wrap">
+  構想受巴哲 <a href="https://github.com/WizerdBaChe/local-transcript-kit">local-transcript-kit</a> 啟發（未複製程式碼）。程式碼與文件主要由 AI（Claude Code）撰寫，作者審閱與實測。程式碼 MIT 授權；模型依各自授權，見 <a href="https://github.com/juliatsai0605-stack/local-transcribe/blob/main/第三方授權.md">第三方授權</a>。<br>
+  同作者另一個工具：<a href="https://github.com/juliatsai0605-stack/breeze-voice-input">微風語音輸入</a>（按住熱鍵說話就打字）。
+ </div>
+</footer>
+</body>
+</html>
